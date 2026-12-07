@@ -42,7 +42,7 @@ int main(void){
 
 	peer_addr_size = sizeof(peer_addr);
 	
-	cfd = accept(sfd, (struct sockaddr *) &my_addr, &peer_addr_size);
+	cfd = accept(sfd, (struct sockaddr *) &peer_addr, &peer_addr_size);
 	if(cfd == -1)
 		handle_error("accept");
 	char addr_peer[50];
