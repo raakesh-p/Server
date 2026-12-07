@@ -21,11 +21,11 @@ int main(void){
 	char recv_msg[BUFFER_SIZE];
 	
 	memset(recv_msg, 0, BUFFER_SIZE);
-	printf("Hello, starting the server\n\n");
+	printf("Server starting...\n");
 	sfd =socket(AF_INET, SOCK_STREAM, 0);
 	if(sfd == -1)
 		handle_error("socket");
-	printf("Socket created successfully\n");
+	printf("Socket created...\n");
 
 	memset(&my_addr, 0, sizeof(my_addr));
 	inet_pton(AF_INET, "127.0.0.1", &my_addr.sin_addr.s_addr);
@@ -34,7 +34,8 @@ int main(void){
 
 	if(bind(sfd, (struct sockaddr *) &my_addr, sizeof(my_addr)) == -1)
 		handle_error("bind");
-	printf("Binded sucessfully at: %d\n", ntohs(my_addr.sin_port));
+	char addr[60];
+	printf("Binded @%s:%d\n", inet_ntop(AF_INET, &my_addr.sin_addr.s_addr, addr, sizeof(addr) ), ntohs(my_addr.sin_port));
 
 	if(listen(sfd, LISTEN_BACKLOG) == -1)
 		handle_error("listen");
@@ -45,15 +46,15 @@ int main(void){
 	cfd = accept(sfd, (struct sockaddr *) &peer_addr, &peer_addr_size);
 	if(cfd == -1)
 		handle_error("accept");
-	char addr_peer[50];
-	printf("Connection made from %s:%d\n", inet_ntop(AF_INET, &peer_addr.sin_addr, addr_peer, sizeof(addr_peer)), ntohs(peer_addr.sin_port));
+	printf("Connection made from %s:%d\n\n", inet_ntop(AF_INET, &peer_addr.sin_addr, addr, sizeof(addr)), ntohs(peer_addr.sin_port));
 	
-	if(recv(cfd, recv_msg, sizeof(recv_msg), 0) == -1)
-		handle_error("recv");
-	printf("%s\n", recv_msg);
 
 	if(send( cfd, send_msg, sizeof(send_msg), 0) == -1)
 		handle_error("send");
+
+	if(recv(cfd, recv_msg, sizeof(recv_msg), 0) == -1)
+		handle_error("recv");
+	printf("Client: %s\n", recv_msg);
 
 	if(close(sfd) == -1)
 		handle_error("close");
